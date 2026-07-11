@@ -12,7 +12,6 @@ from sqlalchemy.exc import IntegrityError
 from app.db.tenant_context import current_tenant_id_var
 from app.models import (
     AuditLog,
-    DomainMapping,
     Invitation,
     PlatformCredential,
     Tenant,
@@ -145,61 +144,6 @@ async def test_platform_credential_round_trip(db_session):
     ).scalar_one()
     assert found.role == "source"
     assert found.encrypted_dek == b"dek-cipher"
-
-
-async def test_domain_mapping_postscript_override_requires_destination(db_session):
-    tenant = await _seed_tenant(db_session, slug="dm-test")
-    admin = await _seed_admin_user(db_session, email="dm-admin@uponai.com")
-    bad = DomainMapping(
-        tenant_id=tenant.id,
-        source_domain="src.example.com",
-        destination_domain="dst.example.com",
-        same_domain_name=False,
-        postscript_strategy="override",
-        source_postscript=".mv",
-        destination_postscript=None,
-        created_by_user_id=admin.id,
-    )
-    db_session.add(bad)
-    with pytest.raises(IntegrityError):
-        await db_session.flush()
-
-
-async def test_domain_mapping_soft_delete_allows_recreation(db_session):
-    """The partial unique index on (tenant_id, source_domain) WHERE deleted_at
-    IS NULL should permit re-creating a mapping after the prior is soft-deleted.
-    """
-    tenant = await _seed_tenant(db_session, slug="dm-resurrect")
-    admin = await _seed_admin_user(db_session, email="dm-r@uponai.com")
-    first = DomainMapping(
-        tenant_id=tenant.id,
-        source_domain="resurrect.example.com",
-        destination_domain="dst.example.com",
-        same_domain_name=False,
-        postscript_strategy="keep",
-        created_by_user_id=admin.id,
-    )
-    db_session.add(first)
-    await db_session.flush()
-
-    # Direct UPDATE bypasses the tenant-scoping read filter and triggers the
-    # updated_at trigger; that's fine — we're testing the partial index here.
-    await db_session.execute(
-        text("UPDATE domain_mappings SET deleted_at = now() WHERE id = :id"),
-        {"id": first.id},
-    )
-
-    second = DomainMapping(
-        tenant_id=tenant.id,
-        source_domain="resurrect.example.com",
-        destination_domain="dst2.example.com",
-        same_domain_name=False,
-        postscript_strategy="keep",
-        created_by_user_id=admin.id,
-    )
-    db_session.add(second)
-    # No IntegrityError expected: prior row is soft-deleted, partial index allows.
-    await db_session.flush()
 
 
 async def test_audit_log_insert_succeeds(db_session):

@@ -35,9 +35,10 @@ def test_celery_app_uses_result_backend_from_settings():
     assert celery_app.conf.result_backend == settings.celery_result_backend
 
 
-def test_celery_app_includes_tasks_module_explicitly():
+def test_celery_app_uses_explicit_include_not_autodiscover():
     """D2 (b) lock: task discovery is explicit via include list, NOT
-    autodiscover_tasks. Phase 3 adds app.tasks.migration; this test
+    autodiscover_tasks. Migration/preflight tasks were removed for
+    NetInsights, so the include list is currently empty; this test
     guards against accidental switch to autodiscover.
     """
-    assert "app.tasks.preflight" in celery_app.conf.include
+    assert celery_app.conf.include == []

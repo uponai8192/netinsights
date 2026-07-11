@@ -18,12 +18,11 @@
  * in any order." which communicates the peer-concerns model.
  */
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeftRight, CheckCircle2, KeyRound, Settings as SettingsIcon } from 'lucide-react';
+import { CheckCircle2, KeyRound, Settings as SettingsIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 
 import { listCredentials, type Credential } from '@/api/credentials';
-import { listMappings, type DomainMapping } from '@/api/domainMappings';
 import { getTenantSettings } from '@/api/tenantSettings';
 import { useAuth } from '@/auth/useAuth';
 import { AppShell } from '@/components/AppShell';
@@ -95,12 +94,6 @@ function credentialsStatusText(creds: Credential[]): string {
   return '0 of 2 configured.';
 }
 
-function mappingsStatusText(mappings: DomainMapping[]): string {
-  if (mappings.length === 0) return 'No mappings defined yet.';
-  if (mappings.length === 1) return '1 domain mapping defined.';
-  return `${mappings.length} domain mappings defined.`;
-}
-
 // The default_user_password always has a value (system default `Welcome1`
 // until overridden), so this card is always in a "ready" state. Surfacing
 // a "still using default" hint requires a backend `is_default` flag —
@@ -147,10 +140,6 @@ function TenantWelcome() {
     queryKey: ['credentials'],
     queryFn: () => listCredentials(getAccessTokenSilently),
   });
-  const mappingsQuery = useQuery({
-    queryKey: ['mappings'],
-    queryFn: () => listMappings(getAccessTokenSilently),
-  });
   const settingsQuery = useQuery({
     queryKey: ['tenant-settings'],
     queryFn: () => getTenantSettings(getAccessTokenSilently),
@@ -168,19 +157,6 @@ function TenantWelcome() {
           ).message,
         } as const)
       : ({ kind: 'ready', text: credentialsStatusText(credentialsQuery.data ?? []) } as const);
-
-  const mappingsStatus = mappingsQuery.isPending
-    ? ({ kind: 'loading' } as const)
-    : mappingsQuery.isError
-      ? ({
-          kind: 'error',
-          text: humanizeError(
-            (mappingsQuery.error as { status?: number } | undefined)?.status,
-            undefined,
-            'page',
-          ).message,
-        } as const)
-      : ({ kind: 'ready', text: mappingsStatusText(mappingsQuery.data ?? []) } as const);
 
   const settingsStatus = settingsQuery.isPending
     ? ({ kind: 'loading' } as const)
@@ -200,11 +176,10 @@ function TenantWelcome() {
       <section>
         <h1 className="text-3xl font-bold tracking-tight">Welcome, {firstName(user)}.</h1>
         <p className="text-muted-foreground mt-2">
-          Set up your migration in three steps. Each step is independent — work through them in any
-          order.
+          Set up your workspace. Each step is independent — work through them in any order.
         </p>
       </section>
-      <section className="mt-8 grid gap-4 md:grid-cols-3">
+      <section className="mt-8 grid gap-4 md:grid-cols-2">
         <SetupStatusCard
           icon={<KeyRound className="h-8 w-8" />}
           title="Credentials"
@@ -215,14 +190,6 @@ function TenantWelcome() {
             !!credentialsQuery.data?.some((c) => c.role === 'source') &&
             !!credentialsQuery.data?.some((c) => c.role === 'destination')
           }
-        />
-        <SetupStatusCard
-          icon={<ArrowLeftRight className="h-8 w-8" />}
-          title="Mappings"
-          description="Which source domains move to which destination domains."
-          status={mappingsStatus}
-          cta={{ label: 'Manage mappings', href: '/mappings' }}
-          configured={(mappingsQuery.data?.length ?? 0) > 0}
         />
         <SetupStatusCard
           icon={<SettingsIcon className="h-8 w-8" />}

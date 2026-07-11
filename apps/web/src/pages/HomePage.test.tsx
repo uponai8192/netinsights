@@ -135,10 +135,9 @@ describe('HomePage — anonymous landing', () => {
 });
 
 describe('HomePage — tenant_user welcome dashboard', () => {
-  it('renders three setup-status cards with humanized empty-state copy', async () => {
+  it('renders two setup-status cards with humanized empty-state copy', async () => {
     installFetch(({ url }) => {
       if (url.includes('/api/credentials')) return Promise.resolve(jsonResponse([]));
-      if (url.includes('/api/mappings')) return Promise.resolve(jsonResponse([]));
       if (url.includes('/api/tenant/settings'))
         return Promise.resolve(jsonResponse({ default_user_password: 'Welcome1' }));
       return Promise.resolve(jsonResponse({}, 404));
@@ -147,14 +146,12 @@ describe('HomePage — tenant_user welcome dashboard', () => {
     renderHome({ authState: 'tenant', name: 'Rachel Lee' });
 
     expect(await screen.findByText(/Welcome, Rachel/i)).toBeInTheDocument();
-    expect(screen.getByText(/three steps/i)).toBeInTheDocument();
+    expect(screen.getByText(/Set up your workspace/i)).toBeInTheDocument();
     // Card descriptions are unique to the dashboard section (not duplicated in nav)
     expect(screen.getByText(/NetSapiens API credentials/i)).toBeInTheDocument();
-    expect(screen.getByText(/Which source domains move to/i)).toBeInTheDocument();
     expect(screen.getByText(/Workspace settings that apply/i)).toBeInTheDocument();
 
     expect(await screen.findByText(/0 of 2 configured/i)).toBeInTheDocument();
-    expect(await screen.findByText(/No mappings defined yet/i)).toBeInTheDocument();
     expect(await screen.findByText(/Default user password set/i)).toBeInTheDocument();
   });
 
@@ -168,9 +165,6 @@ describe('HomePage — tenant_user welcome dashboard', () => {
           ]),
         );
       }
-      if (url.includes('/api/mappings')) {
-        return Promise.resolve(jsonResponse([{ id: 'm1' }, { id: 'm2' }, { id: 'm3' }]));
-      }
       if (url.includes('/api/tenant/settings')) {
         return Promise.resolve(jsonResponse({ default_user_password: 'MyPass' }));
       }
@@ -181,7 +175,6 @@ describe('HomePage — tenant_user welcome dashboard', () => {
     expect(
       await screen.findByText(/Source and destination credentials configured/i),
     ).toBeInTheDocument();
-    expect(await screen.findByText(/3 domain mappings defined/i)).toBeInTheDocument();
   });
 
   it('falls back to email-prefix when given_name and name are absent', async () => {
@@ -209,14 +202,14 @@ describe('HomePage — tenant_user welcome dashboard', () => {
     expect(document.querySelector('pre')).toBeNull();
   });
 
-  it('renders three card icons (KeyRound, ArrowLeftRight, Settings)', async () => {
+  it('renders two card icons (KeyRound, Settings)', async () => {
     installFetch(() => Promise.resolve(jsonResponse([])));
     renderHome({ authState: 'tenant' });
     await screen.findByText(/Welcome,/i);
     // Per the 1.6b-i discipline: query icons by data-testid, not lucide class
     // names (which change between lucide versions).
     const icons = await screen.findAllByTestId('card-icon');
-    expect(icons).toHaveLength(3);
+    expect(icons).toHaveLength(2);
   });
 
   it('shows configured checkmark badge on Credentials card when source + destination present', async () => {
@@ -229,36 +222,19 @@ describe('HomePage — tenant_user welcome dashboard', () => {
           ]),
         );
       }
-      if (url.includes('/api/mappings')) return Promise.resolve(jsonResponse([]));
       if (url.includes('/api/tenant/settings'))
         return Promise.resolve(jsonResponse({ default_user_password: 'Welcome1' }));
       return Promise.resolve(jsonResponse({}, 404));
     });
     renderHome({ authState: 'tenant' });
-    // Settings card is always configured; Credentials configured in this fixture;
-    // Mappings is NOT configured (empty array). So exactly 2 badges expected.
+    // Settings card is always configured; Credentials configured in this fixture.
+    // So exactly 2 badges expected.
     await screen.findByText(/Source and destination credentials configured/i);
     const badges = screen.queryAllByTestId('card-configured-badge');
     expect(badges).toHaveLength(2);
   });
 
-  it('hides configured badge on Mappings card when no mappings defined', async () => {
-    installFetch(({ url }) => {
-      if (url.includes('/api/credentials')) return Promise.resolve(jsonResponse([]));
-      if (url.includes('/api/mappings')) return Promise.resolve(jsonResponse([]));
-      if (url.includes('/api/tenant/settings'))
-        return Promise.resolve(jsonResponse({ default_user_password: 'Welcome1' }));
-      return Promise.resolve(jsonResponse({}, 404));
-    });
-    renderHome({ authState: 'tenant' });
-    // Credentials NOT configured (empty), Mappings NOT configured (empty),
-    // Settings IS configured (query resolves successfully). Exactly 1 badge.
-    await screen.findByText(/No mappings defined yet/i);
-    const badges = screen.queryAllByTestId('card-configured-badge');
-    expect(badges).toHaveLength(1);
-  });
-
-  it('shows all three configured badges when all three APIs return populated data', async () => {
+  it('shows both configured badges when both APIs return populated data', async () => {
     installFetch(({ url }) => {
       if (url.includes('/api/credentials')) {
         return Promise.resolve(
@@ -268,9 +244,6 @@ describe('HomePage — tenant_user welcome dashboard', () => {
           ]),
         );
       }
-      if (url.includes('/api/mappings')) {
-        return Promise.resolve(jsonResponse([{ id: 'm1' }]));
-      }
       if (url.includes('/api/tenant/settings')) {
         return Promise.resolve(jsonResponse({ default_user_password: 'Welcome1' }));
       }
@@ -279,7 +252,7 @@ describe('HomePage — tenant_user welcome dashboard', () => {
     renderHome({ authState: 'tenant' });
     await screen.findByText(/Source and destination credentials configured/i);
     const badges = screen.queryAllByTestId('card-configured-badge');
-    expect(badges).toHaveLength(3);
+    expect(badges).toHaveLength(2);
   });
 
   it('shows no configured badges before APIs resolve (all loading)', async () => {
@@ -292,7 +265,7 @@ describe('HomePage — tenant_user welcome dashboard', () => {
   });
 
   it('Settings card stays "not configured" while its query is pending', async () => {
-    // Resolve credentials + mappings normally; hang the settings request only.
+    // Resolve credentials normally; hang the settings request only.
     installFetch(({ url }) => {
       if (url.includes('/api/tenant/settings')) {
         return new Promise(() => undefined as never);
@@ -300,8 +273,8 @@ describe('HomePage — tenant_user welcome dashboard', () => {
       return Promise.resolve(jsonResponse([]));
     });
     renderHome({ authState: 'tenant' });
-    await screen.findByText(/No mappings defined yet/i);
-    // Credentials empty → not configured. Mappings empty → not configured.
+    await screen.findByText(/0 of 2 configured/i);
+    // Credentials empty → not configured.
     // Settings query still pending → not configured. So 0 badges.
     const badges = screen.queryAllByTestId('card-configured-badge');
     expect(badges).toHaveLength(0);
@@ -317,7 +290,6 @@ describe('HomePage — uponai_admin welcome', () => {
     expect(screen.getByText(/Invite a new client/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Send invite' })).toBeInTheDocument();
     expect(screen.queryByText('Credentials')).not.toBeInTheDocument();
-    expect(screen.queryByText('Mappings')).not.toBeInTheDocument();
     expect(screen.queryByText('Settings')).not.toBeInTheDocument();
   });
 });

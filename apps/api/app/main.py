@@ -1,4 +1,4 @@
-"""FastAPI app factory for the NetSapiens Migration Tool API."""
+"""FastAPI app factory for the NetInsights API."""
 
 from __future__ import annotations
 
@@ -14,15 +14,11 @@ from app.config import settings
 from app.routers import (
     admin,
     credentials,
-    domain_mappings,
     health,
     invitations,
     me,
-    migrations,
     office_manager,
-    preflight,
     signup,
-    source_domains,
     tenant_settings,
 )
 
@@ -54,7 +50,7 @@ def create_app() -> FastAPI:
     configure_logging(settings.app_env, settings.log_level)
 
     app = FastAPI(
-        title="NetSapiens Migration Tool API",
+        title="NetInsights API",
         version=settings.version,
         docs_url="/docs",
         redoc_url=None,
@@ -75,10 +71,6 @@ def create_app() -> FastAPI:
     app.include_router(signup.router)
     app.include_router(credentials.router)
     app.include_router(tenant_settings.router)
-    app.include_router(domain_mappings.router)
-    app.include_router(preflight.router)
-    app.include_router(migrations.router)
-    app.include_router(source_domains.router)
     app.include_router(office_manager.router)
 
     return app

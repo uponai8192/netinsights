@@ -20,7 +20,7 @@ from app.db.tenant_context import (
     TenantContextMissingError,
     current_tenant_id_var,
 )
-from app.models import AuditLog, DomainMapping, PlatformCredential, Tenant, User
+from app.models import AuditLog, Invitation, PlatformCredential, Tenant, User
 
 
 async def _new_tenant(db_session, slug: str) -> Tenant:
@@ -51,7 +51,7 @@ async def _seed_admin(db_session, email: str) -> str:
 async def test_select_without_context_raises_in_dev(db_session):
     """The `tenants` table itself is the tenant lookup (no tenant_id column),
     so it does NOT trigger scoping. The hook applies only to TenantMixin
-    subclasses: User, PlatformCredential, DomainMapping, AuditLog.
+    subclasses: User, PlatformCredential, Invitation, AuditLog.
     """
     current_tenant_id_var.set(None)
     assert settings.app_env in ("development", "test", "testing")
@@ -61,7 +61,7 @@ async def test_select_without_context_raises_in_dev(db_session):
 
 async def test_select_without_context_raises_for_each_tenant_model(db_session):
     current_tenant_id_var.set(None)
-    for model in (User, PlatformCredential, DomainMapping, AuditLog):
+    for model in (User, PlatformCredential, Invitation, AuditLog):
         with pytest.raises(TenantContextMissingError):
             await db_session.execute(select(model))
 

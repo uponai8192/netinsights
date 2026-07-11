@@ -48,10 +48,10 @@ from celery import Celery
 from app.config import settings
 
 celery_app = Celery(
-    "ns_migrator",
+    "netinsights",
     broker=settings.celery_broker_url,
     backend=settings.celery_result_backend,
-    include=["app.tasks.preflight", "app.tasks.migration"],
+    include=[],
 )
 
 celery_app.conf.update(
@@ -70,7 +70,5 @@ celery_app.conf.update(
     # --concurrency cap — see docstring above. Routes match on task
     # name prefix; everything else falls through to the default.
     task_default_queue="celery",
-    task_routes={
-        "preflight.start": {"queue": "capture"},
-    },
+    task_routes={},
 )

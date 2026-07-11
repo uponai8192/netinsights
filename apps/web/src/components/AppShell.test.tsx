@@ -80,7 +80,7 @@ describe('AppShell', () => {
     renderShell({ roles: ['tenant_user'] });
     const nav = screen.getByRole('navigation', { name: 'Primary' });
     expect(within(nav).getByRole('link', { name: 'Credentials' })).toBeInTheDocument();
-    expect(within(nav).getByRole('link', { name: 'Mappings' })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'Users' })).toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: 'Settings' })).toBeInTheDocument();
     expect(within(nav).queryByRole('link', { name: /Invite Client/i })).not.toBeInTheDocument();
   });
@@ -90,14 +90,14 @@ describe('AppShell', () => {
     const nav = screen.getByRole('navigation', { name: 'Primary' });
     expect(within(nav).getByRole('link', { name: 'Invite Client' })).toBeInTheDocument();
     expect(within(nav).queryByRole('link', { name: 'Credentials' })).not.toBeInTheDocument();
-    expect(within(nav).queryByRole('link', { name: 'Mappings' })).not.toBeInTheDocument();
+    expect(within(nav).queryByRole('link', { name: 'Users' })).not.toBeInTheDocument();
     expect(within(nav).queryByRole('link', { name: 'Settings' })).not.toBeInTheDocument();
   });
 
   it('marks the active nav link with aria-current', () => {
-    renderShell({ roles: ['tenant_user'], initialPath: '/mappings' });
+    renderShell({ roles: ['tenant_user'], initialPath: '/users' });
     const nav = screen.getByRole('navigation', { name: 'Primary' });
-    const active = within(nav).getByRole('link', { name: 'Mappings' });
+    const active = within(nav).getByRole('link', { name: 'Users' });
     expect(active).toHaveAttribute('aria-current', 'page');
     const inactive = within(nav).getByRole('link', { name: 'Credentials' });
     expect(inactive).not.toHaveAttribute('aria-current');
@@ -127,10 +127,10 @@ describe('AppShell', () => {
     expect(initial.className).toMatch(/bg-primary/);
   });
 
-  it('treats nested paths as active (e.g. /mappings/new highlights Mappings)', () => {
-    renderShell({ roles: ['tenant_user'], initialPath: '/mappings/new' });
+  it('treats nested paths as active (e.g. /credentials/new highlights Credentials)', () => {
+    renderShell({ roles: ['tenant_user'], initialPath: '/credentials/new' });
     const nav = screen.getByRole('navigation', { name: 'Primary' });
-    expect(within(nav).getByRole('link', { name: 'Mappings' })).toHaveAttribute(
+    expect(within(nav).getByRole('link', { name: 'Credentials' })).toHaveAttribute(
       'aria-current',
       'page',
     );

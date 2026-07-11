@@ -14,14 +14,9 @@ import { EditCredentialPage } from './pages/EditCredentialPage';
 import { EditCredentialPortalAuthPage } from './pages/EditCredentialPortalAuthPage';
 import { HomePage } from './pages/HomePage';
 import { InvitePage } from './pages/InvitePage';
-import { MappingFormPage } from './pages/MappingFormPage';
-import { MappingRunsPage } from './pages/MappingRunsPage';
-import { MappingsPage } from './pages/MappingsPage';
-import { MigrationRunDetailPage } from './pages/MigrationRunDetailPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SignupPage } from './pages/SignupPage';
-import { SourceDomainsPage } from './pages/SourceDomainsPage';
 import { UsersPage } from './pages/UsersPage';
 
 function AuthenticatedLayout() {
@@ -66,12 +61,6 @@ export default function App() {
           <Route path="/credentials/:id/edit" element={<EditCredentialPage />} />
           <Route path="/credentials/:id/portal-auth" element={<EditCredentialPortalAuthPage />} />
           <Route path="/settings" element={<SettingsPage />} />
-          <Route path="/mappings" element={<MappingsPage />} />
-          <Route path="/mappings/new" element={<MappingFormPage />} />
-          <Route path="/mappings/:id/edit" element={<MappingFormPage />} />
-          <Route path="/mappings/:id/runs" element={<MappingRunsPage />} />
-          <Route path="/migration-runs/:runId" element={<MigrationRunDetailPage />} />
-          <Route path="/source-domains" element={<SourceDomainsPage />} />
           <Route path="/users" element={<UsersPage />} />
           <Route path="/call-queues" element={<CallQueuesPage />} />
           <Route path="/auto-attendants" element={<AutoAttendantsPage />} />

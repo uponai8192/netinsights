@@ -37,8 +37,6 @@ interface NavLink {
 
 const TENANT_NAV: NavLink[] = [
   { to: '/credentials', label: 'Credentials' },
-  { to: '/mappings', label: 'Mappings' },
-  { to: '/source-domains', label: 'Source domains' },
   { to: '/users', label: 'Users' },
   { to: '/call-queues', label: 'Call queues' },
   { to: '/auto-attendants', label: 'Auto attendants' },
