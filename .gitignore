@@ -1,0 +1,102 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+*.swp
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.tox/
+dist/
+build/
+*.egg-info/
+
+# Node
+node_modules/
+.pnpm-store/
+.pnpm-debug.log*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Vite
+apps/web/dist/
+apps/web/.vite/
+
+# Env files
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Logs
+*.log
+
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+
+# Misc
+docker-data/
+HANDOFF*.md
+# docs/HANDOFF.md is the canonical tracked file; the HANDOFF*.md rule
+# above is for personal scratchpads at repo root.
+!docs/HANDOFF.md
+
+# LocalStack state (only used if a developer swaps the named volume for a bind mount)
+.localstack-data/
+tsconfig.node.tsbuildinfo
+*.save
+apps/api/run_phase2iv_probes.py
+notes/
+
+# Phase 2-iv.2: per-session probe + recon + plan-mode scratchpads.
+# Personal artifacts referenced from docs/HANDOFF.md but never committed.
+# Ignore scripts/ contents (not the dir itself) so the negation below
+# can re-include the one tracked deliverable.
+apps/api/scripts/*
+# Exception: the Phase 3-MVP migration CLI is a tracked deliverable (D9).
+!apps/api/scripts/migrate_domain.py
+# Exception: the repeatable live-dev environment bootstrap is a tracked
+# deliverable — recovery after a dev-database loss must be one command.
+!apps/api/scripts/bootstrap_live_dev.py
+# Exception: the Phase 3-MVP review wrapper is a tracked deliverable — the
+# typed-destination confirmation + review banner gate live migration
+# safety, so the script ships with the repo and is invoked via the
+# `just migrate-{review,dry-run,commit}` recipes.
+!apps/api/scripts/migrate_domain_review.py
+# Exception: post-migration cleanup helper — DELETEs specific address IDs
+# on the destination by preflight_run_id resolution. Used to remove
+# orphan + physical-duplicate rows left by migrations that ran before
+# the orphan-skip / physical-dedup filters landed (commits 8a5af24 +
+# 566cc60). Operational helper, idempotent, safe to re-run.
+!apps/api/scripts/cleanup_orphan_duplicate_addresses.py
+# Exception: one-shot Manual Softphone provisioner. Creates a softphone
+# device for an existing user + prints the four SIP creds the operator
+# hands to an end user. Wraps the same v2 API the Atlantech portal's
+# "Manual Softphone" button does. Operator edits the four CONFIG vars
+# at the top + runs via docker exec.
+!apps/api/scripts/provision_softphone.py
+# Exception: one-time backfill that recomposes destination_domain on
+# domain_mappings rows captured before the 2026-06-26 capture-path fix.
+# Reads from the same compose helper the capture path uses so the two
+# can't drift. Idempotent + dry-run mode; safe to re-run.
+!apps/api/scripts/backfill_default_mapping_destination.py

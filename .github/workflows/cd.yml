@@ -1,0 +1,262 @@
+name: CD
+
+# Runs only after CI passes on main. By the time a push lands on main
+# (via merged PR), CI has already validated the code.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+# Only one CD run at a time against the sandbox host. If a newer push
+# lands while an older deploy is still running, cancel the older one —
+# its SSH session would race the newer one for the compose stack and
+# the older image is already obsolete. The group is intentionally
+# stack-wide (one group per host, not per-ref), so this also serializes
+# any future hotfix-branch deploy against main.
+concurrency:
+  group: cd-sandbox
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write   # required for GITHUB_TOKEN to push to GHCR in an org repo
+
+jobs:
+  deploy-sandbox:
+    name: Deploy → Sandbox (EC2)
+    runs-on: ubuntu-latest
+    # Only deploy when CI actually succeeded.
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    environment: sandbox          # optional: set up env-level approval gates in GitHub
+
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/nsmigrator-api
+      # The LIVE stack lives at /home/jody/Netsapiens_New (where compose
+      # actually runs and where the prod .env lives). The earlier value
+      # /opt/nsmigrator was a phantom path — scp'd files landed but no
+      # container ever started from them, while everything was managed
+      # manually from /home/jody. Aligning CD with the live stack means
+      # the docker-compose.yml in git becomes the single source of
+      # truth for prod (standard CD trade-off — any local edits to
+      # /home/jody/Netsapiens_New/docker-compose.yml will be overwritten
+      # on the next deploy, so make changes via PR).
+      SANDBOX_DIR: /home/jody/Netsapiens_New
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # ── build & push to GHCR ───────────────────────────────────────────────
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: apps/api
+          push: true
+          # Tag with both the commit SHA (immutable) and latest (rolling).
+          tags: |
+            ${{ env.IMAGE }}:${{ github.event.workflow_run.head_sha }}
+            ${{ env.IMAGE }}:latest
+
+      # ── deploy to EC2 ─────────────────────────────────────────────────────
+
+      - name: Stage docker-compose.yml on server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SANDBOX_SSH_HOST }}
+          username: ${{ secrets.SANDBOX_SSH_USER }}
+          key: ${{ secrets.SANDBOX_SSH_KEY }}
+          source: docker-compose.yml
+          # Stage to /tmp (universally writable) rather than scp'ing
+          # directly to SANDBOX_DIR — the SSH user may not have write
+          # perms inside /home/jody (jody's home is typically mode 750).
+          # The next step sudo-mv's the file into SANDBOX_DIR.
+          target: /tmp/nsmigrator-compose-stage/
+          overwrite: true
+
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v1
+        env:
+          IMAGE_REF: ${{ env.IMAGE }}:${{ github.event.workflow_run.head_sha }}
+          GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
+          GHCR_USER: ${{ github.repository_owner }}
+          SANDBOX_DIR: ${{ env.SANDBOX_DIR }}
+        with:
+          host: ${{ secrets.SANDBOX_SSH_HOST }}
+          username: ${{ secrets.SANDBOX_SSH_USER }}
+          key: ${{ secrets.SANDBOX_SSH_KEY }}
+          envs: IMAGE_REF,GHCR_PULL_TOKEN,GHCR_USER,SANDBOX_DIR
+          script: |
+            set -euo pipefail
+
+            # The SSH user has docker access + sudo for file ops, but CANNOT
+            # traverse into /home/jody (jody's home is mode 750 and the SSH
+            # user isn't in jody's group). So we avoid `cd` entirely and
+            # sudo-prefix everything that touches the live stack:
+            #   - file ops: sudo handles /home/jody/ perms
+            #   - docker:   sudo lets docker compose read .env + compose file
+            #               (compose reads them with the calling process's perms;
+            #                without sudo, traversal into /home/jody fails)
+            # `docker compose -f $SANDBOX_DIR/docker-compose.yml` decouples
+            # from CWD, so no `cd` is needed.
+
+            # Move the staged compose file in place.
+            sudo mkdir -p "$SANDBOX_DIR"
+            sudo mv /tmp/nsmigrator-compose-stage/docker-compose.yml "$SANDBOX_DIR/docker-compose.yml"
+            sudo chown jody:jody "$SANDBOX_DIR/docker-compose.yml" 2>/dev/null || true
+            sudo rm -rf /tmp/nsmigrator-compose-stage
+
+            COMPOSE="sudo docker compose -f $SANDBOX_DIR/docker-compose.yml --project-directory $SANDBOX_DIR"
+
+            echo "Logging in to GHCR..."
+            echo "$GHCR_PULL_TOKEN" | sudo docker login ghcr.io -u "$GHCR_USER" --password-stdin
+
+            echo "Pulling $IMAGE_REF ..."
+            sudo docker pull "$IMAGE_REF"
+            sudo docker tag "$IMAGE_REF" nsmigrator-api:latest
+
+            echo "Starting backing services..."
+            $COMPOSE up -d postgres redis localstack
+
+            echo "Waiting for postgres to be healthy..."
+            until $COMPOSE exec -T postgres pg_isready -U migrator -d migrator 2>/dev/null; do
+              sleep 2
+            done
+
+            echo "Running migrations..."
+            $COMPOSE run --rm --no-deps api python -m alembic upgrade head
+
+            echo "Restarting app services..."
+            $COMPOSE up -d --force-recreate api celery-worker
+
+            echo "Pruning old images..."
+            sudo docker image prune -f
+
+            sudo docker ps --filter name=nsmigrator
+
+      # ── frontend build & deploy (PM2-served SPA) ──────────────────────────
+      #
+      # The SPA is served by a PM2 process on the prod box at port 4013;
+      # nginx-proxy-manager fronts it. Build runs in the GHA runner, dist
+      # gets scp'd to the SPA's serve directory, PM2 restarts so it drops
+      # the stale inode handle and picks up the new files.
+      #
+      # NOTE: the API deploy above targets $SANDBOX_DIR (/opt/nsmigrator)
+      # but the actual live stack is at /home/jody/Netsapiens_New. Frontend
+      # deploy targets the live-stack path. SANDBOX_DIR alignment is a
+      # separate tech-debt cleanup.
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+
+      - name: Install web dependencies
+        working-directory: apps/web
+        # --ignore-workspace bypasses a phantom workspace detection on the
+        # build host (also needed on the prod box; see commit history).
+        run: pnpm install --frozen-lockfile --ignore-workspace
+
+      - name: Build SPA
+        working-directory: apps/web
+        # VITE_* env vars are baked into the static bundle at build time.
+        # Repo variables (Settings → Secrets and variables → Actions →
+        # Variables tab) override the defaults below. Defaults match the
+        # current prod Auth0 wiring; only override if you switch tenants
+        # or domains.
+        run: pnpm --ignore-workspace build
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://netsapiens.uponai.com' }}
+          VITE_AUTH0_DOMAIN: ${{ vars.VITE_AUTH0_DOMAIN || 'dev-l72wn2u8plhvobd2.us.auth0.com' }}
+          VITE_AUTH0_CLIENT_ID: ${{ vars.VITE_AUTH0_CLIENT_ID || 'snXG2894NFnx4GGNAEgoTm4QBAVNo7RO' }}
+          VITE_AUTH0_AUDIENCE: ${{ vars.VITE_AUTH0_AUDIENCE || 'https://api.netsapiens.uponai.com' }}
+          VITE_AUTH0_NAMESPACE: ${{ vars.VITE_AUTH0_NAMESPACE || 'https://netsapiens.uponai.com' }}
+
+      - name: Stage SPA dist to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SANDBOX_SSH_HOST }}
+          username: ${{ secrets.SANDBOX_SSH_USER }}
+          key: ${{ secrets.SANDBOX_SSH_KEY }}
+          source: apps/web/dist/**
+          target: /tmp/nsmigrator-web-stage/
+          # Strip 'apps/web/' so 'dist/' lands at the top of the staging dir.
+          strip_components: 2
+          # Belt-and-suspenders: if a previous run errored before the swap
+          # step's cleanup, the staging dir would persist and break the tar.
+          overwrite: true
+
+      - name: Swap staged SPA into place + restart PM2
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SANDBOX_SSH_HOST }}
+          username: ${{ secrets.SANDBOX_SSH_USER }}
+          key: ${{ secrets.SANDBOX_SSH_KEY }}
+          script: |
+            set -euo pipefail
+            WEB_OWNER="jody"
+            WEB_DIR="/home/${WEB_OWNER}/Netsapiens_New/apps/web"
+            STAGE_DIR="/tmp/nsmigrator-web-stage/dist"
+
+            # SUDO=no-op for root, "sudo" for everyone else. The SSH user
+            # might be root, jody (own home, no sudo needed), or a deploy
+            # account (needs sudo for /home/jody).
+            SUDO=""
+            if [ "$(id -u)" != "0" ]; then
+              SUDO="sudo"
+            fi
+
+            if [ ! -d "$STAGE_DIR" ]; then
+              echo "ERROR: staged dist not at $STAGE_DIR; scp step likely failed silently."
+              exit 1
+            fi
+
+            # PM2 holds a directory inode handle. If we leave the old dist in
+            # place and overwrite files, PM2 keeps serving from the old inodes.
+            # Replace the directory atomically and restart PM2 to re-open it.
+            # NOTE: the test for the existing dist MUST be sudo'd — the SSH
+            # user can't traverse /home/jody (mode 750, not in jody's group),
+            # so a plain `[ -d ]` returns false even when dist exists, and
+            # the subsequent mv would put the staged dist INSIDE the
+            # existing one instead of replacing it.
+            $SUDO rm -rf "${WEB_DIR}/dist.old" 2>/dev/null || true
+            if $SUDO test -d "${WEB_DIR}/dist"; then
+              $SUDO mv "${WEB_DIR}/dist" "${WEB_DIR}/dist.old"
+            fi
+            $SUDO mv "$STAGE_DIR" "${WEB_DIR}/dist"
+            $SUDO chown -R "${WEB_OWNER}:${WEB_OWNER}" "${WEB_DIR}/dist"
+
+            # PM2 daemon is per-user (owned by jody). Drop into jody's
+            # identity with -H (HOME set) and --noprofile --norc to skip
+            # any .bashrc shenanigans that broke previous attempts (cd
+            # alias / function in jody's shell config produced "cd: too
+            # many arguments" with -i).
+            #
+            # `cd "$HOME"` inside the sudo'd bash is load-bearing: -H
+            # sets HOME but does NOT change CWD. CWD is inherited from
+            # the parent (SSH user's home, which jody can't read), so
+            # npx fails with EACCES trying to stat/use the CWD. Moving
+            # into jody's own home fixes that.
+            sudo -H -u "$WEB_OWNER" bash --noprofile --norc -c \
+              'cd "$HOME" && npx pm2 restart netsapiens-web --silent && npx pm2 status'
+
+            # Clean up the previous version + staging dir.
+            $SUDO rm -rf "${WEB_DIR}/dist.old" 2>/dev/null || true
+            rm -rf /tmp/nsmigrator-web-stage 2>/dev/null || true
+
+            echo "Frontend deployed. New assets:"
+            $SUDO ls "${WEB_DIR}/dist/assets/" | head -3

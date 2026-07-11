@@ -1,0 +1,28 @@
+[
+  {
+    "phonenumber": "14125551212",
+    "domain": "claude.com.mv",
+    "dest-user": "1000",
+    "dest-type": "user",
+    "dial-policy": "US and Canada",
+    "dial-translation": "",
+    "dial-rule-application": "to-user",
+    "dial-rule-parameter": "1000",
+    "dial-rule-description": "Inbound to extension 1000",
+    "enable": "yes",
+    "notes": ""
+  },
+  {
+    "phonenumber": "14125551213",
+    "domain": "claude.com.mv",
+    "dest-user": "2000",
+    "dest-type": "queue",
+    "dial-policy": "US and Canada",
+    "dial-translation": "",
+    "dial-rule-application": "to-queue",
+    "dial-rule-parameter": "2000",
+    "dial-rule-description": "Inbound to support queue",
+    "enable": "yes",
+    "notes": "Main support line"
+  }
+]

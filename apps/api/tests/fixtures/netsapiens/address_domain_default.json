@@ -1,0 +1,19 @@
+{
+  "emergency-address-id": "a-62cf3608c379c",
+  "domain": "abcrefrigeration.com",
+  "user": "*",
+  "domain_default": true,
+  "address-name": "ABC Refrigeration",
+  "caller-name": "ABC Refrigeration",
+  "address-line-1": "1306 RIVERVIEW DR",
+  "address-line-2": "",
+  "address-city": "WALNUTPORT",
+  "address-state-province-abbreviation": "PA",
+  "address-postal-code": "18088-9107",
+  "address-country-abbreviation": "US",
+  "address-location-description": "",
+  "carrier": "bandwidth",
+  "ip-address-public": "68.197.27.129",
+  "address-formatted-pidflo": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><presence xmlns=\"urn:ietf:params:xml:ns:pidf\"><tuple id=\"sip\"><status><gp:geopriv xmlns:gp=\"urn:ietf:params:xml:ns:pidf:geopriv10\"><gp:location-info><civicAddress xmlns=\"urn:ietf:params:xml:ns:pidf:geopriv10:civicAddr\"><country>US</country><A1>PA</A1><A3>WALNUTPORT</A3><RD>RIVERVIEW</RD><STS>DR</STS><HNO>1306</HNO><PC>18088-9107</PC></civicAddress></gp:location-info></gp:geopriv></status></tuple></presence>",
+  "address-formatted-pretty": "1306 RIVERVIEW DR, WALNUTPORT, PA 18088-9107, US"
+}

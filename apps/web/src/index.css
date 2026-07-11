@@ -1,0 +1,100 @@
+@import 'tailwindcss';
+
+/*
+ * UponAI design tokens — dark-mode only for Phase 1.6.
+ *
+ * Brand: UponAI Blue (#1070d0 → hsl(210 86% 44%)) as primary;
+ *        UponAI Green (#30b040 → hsl(126 57% 44%)) as success accent.
+ *
+ * Background stays zinc-based — the logo's baked-in black background blends
+ * against the near-black page.
+ *
+ * Lightness ladder (dark → light):
+ *   --color-background       (4%)   — page body, the floor
+ *   --color-header           (6%)   — AppShell chrome, slightly sunk
+ *   --color-card-muted /     (10%)  — dramatic cards (FormCallout,
+ *   --color-popover /                 AccessDenied), overlays, skeleton pulse
+ *   --color-muted
+ *   --color-card             (15%)  — default Card surface; lifted ~5%
+ *                                     above the previous Phase-1.6b-ii-a value
+ *                                     for clear visual depth
+ *   --color-secondary /      (16%)  — borders, ghost-button hovers, accents
+ *   --color-accent /
+ *   --color-border /
+ *   --color-input
+ *
+ * Light mode is deferred; transparent-logo tech debt is in HANDOFF.
+ */
+@theme {
+  /* Page background — the darkest surface. */
+  --color-background: hsl(240 10% 4%); /* zinc-950 */
+  --color-foreground: hsl(0 0% 95%); /* near zinc-100 */
+
+  /* Card — lighter for clear visual depth against background. Default panel
+     surface for all Card primitives. */
+  --color-card: hsl(240 5.9% 15%);
+  --color-card-foreground: hsl(0 0% 95%);
+
+  /* Card-muted preserves the previous (darker) --color-card value for
+     intentional dramatic-card treatments (FormCallout, AccessDenied). */
+  --color-card-muted: hsl(240 6% 10%);
+
+  /* AppShell chrome — sits below --color-background in lightness so the
+     header "sinks into" the chrome and reads as distinct from page body.
+     Phase 1.6b-iii fix-up: hue shifted from 240 (neutral zinc) to 220
+     (gentle navy), saturation bumped 10%→20%, lightness 6%→7% to add
+     subtle brand presence in chrome without competing with UponAI Blue.
+     RESTRAINT directive: tinted enough to register on side-by-side
+     comparison, not enough to read as "obviously colored." */
+  --color-header: hsl(220 20% 7%);
+
+  /* Popover stays at the previous --color-card value (now equals
+     --color-card-muted). Acts as the "overlay" treatment over the
+     now-lighter cards — FieldHelp popovers and DropdownMenus benefit from
+     reading as overlays, not as panels. */
+  --color-popover: hsl(240 6% 10%);
+  --color-popover-foreground: hsl(0 0% 95%);
+
+  --color-primary: hsl(210 86% 44%); /* UponAI Blue */
+  --color-primary-foreground: hsl(0 0% 100%);
+  --color-secondary: hsl(240 4% 16%); /* zinc-800 */
+  --color-secondary-foreground: hsl(0 0% 95%);
+  --color-muted: hsl(240 6% 10%);
+  --color-muted-foreground: hsl(240 5% 65%); /* zinc-400 */
+  --color-accent: hsl(240 4% 16%);
+  --color-accent-foreground: hsl(0 0% 95%);
+  --color-success: hsl(126 57% 44%); /* UponAI Green */
+  --color-success-foreground: hsl(0 0% 100%);
+  --color-destructive: hsl(0 72% 51%); /* red-600 */
+  --color-destructive-foreground: hsl(0 0% 100%);
+  --color-border: hsl(240 4% 16%); /* zinc-800 */
+  --color-input: hsl(240 4% 16%);
+  --color-ring: hsl(210 86% 44%); /* primary blue for focus */
+  --radius: 0.5rem;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family:
+    'Inter',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Near-imperceptible top-down gradient — 2% lightness delta across the
+     viewport. Adds subtle visual interest behind the chrome and content
+     surfaces without competing with them. background-attachment: fixed
+     anchors the gradient to the viewport so scrolling doesn't reveal
+     repeats. Watchpoint: fixed-attachment backgrounds can cause repaint
+     cost on mobile Safari; profile if real-device scroll jank surfaces. */
+  background: linear-gradient(180deg, hsl(240 10% 5%) 0%, hsl(240 10% 3%) 100%);
+  background-attachment: fixed;
+  color: var(--color-foreground);
+}

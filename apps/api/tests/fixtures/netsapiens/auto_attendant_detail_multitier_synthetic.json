@@ -1,0 +1,78 @@
+{
+  "_comment": "SYNTHETIC FIXTURE — exercises Section 1 D11 speculative 'to-attendant' recursion trigger. The destination-application value 'to-attendant' is provisional (spec-implied, not empirically observed on Viirtue/abc). If Section 6 cross-domain probing surfaces a different recursion-trigger value, update this fixture and _KNOWN_AUTO_ATTENDANT_RECURSION_TRIGGERS together. Multi-tier shape: root AA at user=2001/Prompt_root has 3 options (to-user leaf, to-attendant recurse, unknown leaf w/ warning); child AA at user=2002/Prompt_child has 2 to-user leaves. Used by Cat E/D synthetic-recursion tests in Steps 5-7.",
+  "root": {
+    "attendant-name": "Synthetic Root AA",
+    "user": "2001",
+    "starting-prompt": "Prompt_root",
+    "time-frame": "*",
+    "audio": {
+      "filename": "greeting-synth-root.wav",
+      "ordinal-order": 200101,
+      "file-duration-seconds": 12.5,
+      "file-size-kilobytes": "98.40 KB",
+      "created-datetime": "2026-05-19T00:00:00+00:00",
+      "file-access-url": "https://example.test/audio?file=greeting-synth-root.wav",
+      "file-script-text": "Synthetic root greeting",
+      "file-source": "",
+      "text-to-speech-voice-id": "",
+      "text-to-speech-language": ""
+    },
+    "auto-attendant": {
+      "3-digit-dial-by-extension": "yes",
+      "4-digit-dial-by-extension": "no",
+      "5-digit-dial-by-extension": "no",
+      "no-key-press": "repeat",
+      "unassigned-key-press": "repeat",
+      "option-1": {
+        "description": "Synthetic: press 1 to user 4000",
+        "destination-application": "to-user",
+        "destination-user": "4000"
+      },
+      "option-2": {
+        "description": "Synthetic: press 2 to attendant (recurse to child AA)",
+        "destination-application": "to-attendant",
+        "destination-user": "2002"
+      },
+      "option-3": {
+        "description": "Synthetic: press 3 unknown destination-application (warning)",
+        "destination-application": "unknown_destination_xyz",
+        "destination-user": "9999"
+      }
+    }
+  },
+  "child": {
+    "attendant-name": "Synthetic Child AA",
+    "user": "2002",
+    "starting-prompt": "Prompt_child",
+    "time-frame": "*",
+    "audio": {
+      "filename": "greeting-synth-child.wav",
+      "ordinal-order": 200201,
+      "file-duration-seconds": 8,
+      "file-size-kilobytes": "65.20 KB",
+      "created-datetime": "2026-05-19T00:00:00+00:00",
+      "file-access-url": "https://example.test/audio?file=greeting-synth-child.wav",
+      "file-script-text": "Synthetic child greeting",
+      "file-source": "",
+      "text-to-speech-voice-id": "",
+      "text-to-speech-language": ""
+    },
+    "auto-attendant": {
+      "3-digit-dial-by-extension": "yes",
+      "4-digit-dial-by-extension": "no",
+      "5-digit-dial-by-extension": "no",
+      "no-key-press": "repeat",
+      "unassigned-key-press": "repeat",
+      "option-1": {
+        "description": "Synthetic child: press 1 to user 4001",
+        "destination-application": "to-user",
+        "destination-user": "4001"
+      },
+      "option-2": {
+        "description": "Synthetic child: press 2 to user 4002",
+        "destination-application": "to-user",
+        "destination-user": "4002"
+      }
+    }
+  }
+}
