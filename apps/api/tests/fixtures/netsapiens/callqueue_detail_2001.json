@@ -1,0 +1,23 @@
+{
+  "domain": "abcrefrigeration.com",
+  "callqueue": "2001",
+  "description": "Day",
+  "callqueue-dispatch-type": "Ring All",
+  "callqueue-calculate-statistics": "yes",
+  "active-queued-calls-total-current": 0,
+  "callqueue-agent-auto-logout-after-missed": "no",
+  "callqueue-agent-dispatch-timeout-seconds": 15,
+  "callqueue-count-agents-total": 6,
+  "callqueue-debug": "no",
+  "callqueue-force-full-intro-playback": "no",
+  "callqueue-max-callback-queueing-hours": 0,
+  "callqueue-max-current-callers-to-accept-new-callers": 0,
+  "callqueue-max-current-wait-to-accept-new-callers-seconds": 0,
+  "callqueue-max-wait-timeout-minutes": 0,
+  "callqueue-require-available-agents-to-accept-new-callers": "no",
+  "callqueue-sim-ring-1st-round": 0,
+  "callqueue-sim-ring-increment": 1,
+  "callqueue-sms-enable": "no",
+  "callqueue-source-match": null,
+  "recording-configuration": "no"
+}

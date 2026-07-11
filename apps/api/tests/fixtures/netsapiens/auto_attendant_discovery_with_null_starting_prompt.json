@@ -1,0 +1,9 @@
+[
+  {
+    "attendant-name": "Broken AA",
+    "user": "2099",
+    "starting-prompt": null,
+    "read-path": "/ns-api/v2/domains/example.test/attendants/2099/Prompt_209901",
+    "timeframes": ["Default"]
+  }
+]

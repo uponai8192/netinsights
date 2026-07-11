@@ -1,0 +1,11 @@
+[
+  {
+    "attendant-name": "Auto Attendant",
+    "user": "2000",
+    "starting-prompt": "Prompt_200001",
+    "read-path": "/ns-api/v2/domains/abcrefrigeration.com/attendants/2000/Prompt_200001",
+    "timeframes": [
+      "Default"
+    ]
+  }
+]

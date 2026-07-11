@@ -1,0 +1,21 @@
+[
+  {
+    "emergency-address-id": "a-6a065b9f6ff0d",
+    "domain": "claude.com.mv",
+    "user": "*",
+    "domain_default": true,
+    "address-name": "Claude",
+    "caller-name": "Claude Test",
+    "address-line-1": "280 Woodcreek Ln",
+    "address-line-2": "",
+    "address-city": "Beaver",
+    "address-state-province-abbreviation": "PA",
+    "address-postal-code": "15009",
+    "address-country-abbreviation": "US",
+    "address-location-description": "",
+    "carrier": "Bandwidth",
+    "ip-address-public": "203.0.113.10",
+    "address-formatted-pidflo": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><presence xmlns=\"urn:ietf:params:xml:ns:pidf\"><tuple id=\"sip\"><status><gp:geopriv xmlns:gp=\"urn:ietf:params:xml:ns:pidf:geopriv10\"><gp:location-info><civicAddress xmlns=\"urn:ietf:params:xml:ns:pidf:geopriv10:civicAddr\"><country>US</country><A1>PA</A1><A3>Beaver</A3><RD>Woodcreek</RD><STS>Ln</STS><HNO>280</HNO><PC>15009</PC></civicAddress></gp:location-info></gp:geopriv></status></tuple></presence>",
+    "address-formatted-pretty": "280 Woodcreek Ln, Beaver, PA 15009, US"
+  }
+]

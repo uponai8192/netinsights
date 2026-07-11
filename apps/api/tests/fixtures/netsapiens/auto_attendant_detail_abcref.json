@@ -1,0 +1,65 @@
+{
+  "attendant-name": "Auto Attendant",
+  "user": "2000",
+  "starting-prompt": "Prompt_200001",
+  "time-frame": "*",
+  "audio": {
+    "filename": "greeting-200001.wav",
+    "ordinal-order": 200001,
+    "file-duration-seconds": 33,
+    "file-size-kilobytes": "256.14 KB",
+    "created-datetime": "2019-07-12T17:06:38+00:00",
+    "file-access-url": "https://portal.viirtue.com/ns-api/?object=audio&action=play&domain=abcrefrigeration.com&user=2000&type=greeting&time=20260519104309&auth=01a18ec63231c7b4dd36b72e5ec8f99d&file=greeting-200001.wav",
+    "file-script-text": "Auto Attendant",
+    "file-source": "",
+    "text-to-speech-voice-id": "",
+    "text-to-speech-language": ""
+  },
+  "auto-attendant": {
+    "3-digit-dial-by-extension": "yes",
+    "4-digit-dial-by-extension": "yes",
+    "5-digit-dial-by-extension": "yes",
+    "no-key-press": "repeat",
+    "unassigned-key-press": "repeat",
+    "option-1": {
+      "description": "AA designer: press 1 for user 4000 (Ext 4000)",
+      "destination-application": "to-user",
+      "destination-user": "4000"
+    },
+    "option-2": {
+      "description": "AA designer: press 2 for user 221 (Ext221 221)",
+      "destination-application": "to-user",
+      "destination-user": "221"
+    },
+    "option-3": {
+      "description": "AA designer: press 3 for user 221 (Ext221 221)",
+      "destination-application": "to-user",
+      "destination-user": "221"
+    },
+    "option-4": {
+      "description": "AA designer: press 4 for user 221 (Ext221 221)",
+      "destination-application": "to-user",
+      "destination-user": "221"
+    },
+    "option-5": {
+      "description": "AA designer: press 5 for user 221 (Ext221 221)",
+      "destination-application": "to-user",
+      "destination-user": "221"
+    },
+    "option-6": {
+      "description": "AA designer: press 6 for user 221 (Ext221 221)",
+      "destination-application": "to-user",
+      "destination-user": "221"
+    },
+    "option-7": {
+      "description": "AA designer: press 7 for vmailmanage undefined",
+      "destination-application": "sip:vmail-unreg@nms.netsapiens.com",
+      "destination-user": "[*]"
+    },
+    "option-0": {
+      "description": "AA designer: press 0 for user 221 (Ext221 221)",
+      "destination-application": "to-user",
+      "destination-user": "221"
+    }
+  }
+}

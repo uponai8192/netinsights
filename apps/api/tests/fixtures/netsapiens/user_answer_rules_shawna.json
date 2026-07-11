@@ -1,0 +1,39 @@
+[
+  {
+    "time-frame": "*",
+    "domain": "abcrefrigeration.com",
+    "user": "221",
+    "is-active": true,
+    "ordinal-priority": 99,
+    "call-screening": {
+      "enabled": "no"
+    },
+    "do-not-disturb": {
+      "enabled": "no"
+    },
+    "enabled": "no",
+    "forward-always": {
+      "parameters": [],
+      "enabled": "no"
+    },
+    "forward-no-answer": {
+      "parameters": [],
+      "enabled": "no"
+    },
+    "forward-on-busy": {
+      "parameters": [],
+      "enabled": "no"
+    },
+    "forward-when-unregistered": {
+      "parameters": [],
+      "enabled": "no"
+    },
+    "simultaneous-ring": {
+      "parameters": [
+        "<OwnDevices>",
+        221
+      ],
+      "enabled": "yes"
+    }
+  }
+]
