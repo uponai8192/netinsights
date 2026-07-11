@@ -1,0 +1,14 @@
+node_modules
+dist
+.vite
+.cache
+coverage
+*.log
+
+# Env files: Vite bakes VITE_* values at build time, so .env and
+# .env.production need to reach the build context. Exclude .env.local
+# (dev-specific, never on prod) and .env.example (docs). The runtime
+# nginx image only COPYs /app/dist, so no .env file lands in the
+# served image — only the baked values in the JS bundle.
+.env.local
+.env.example

@@ -1,0 +1,41 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=500]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.12
+    hooks:
+      - id: ruff
+        args: [--fix]
+        files: ^apps/api/
+      - id: ruff-format
+        files: ^apps/api/
+
+  - repo: local
+    hooks:
+      - id: web-lint
+        name: web lint (eslint)
+        entry: bash -c 'cd apps/web && pnpm lint'
+        language: system
+        files: ^apps/web/.*\.(ts|tsx|js|jsx)$
+        pass_filenames: false
+      - id: web-format-check
+        name: web format check (prettier)
+        entry: bash -c 'cd apps/web && pnpm format:check'
+        language: system
+        files: ^apps/web/.*\.(ts|tsx|js|jsx|json|md|css)$
+        pass_filenames: false
+      - id: alembic-revision-id-length
+        name: alembic revision_id length (max 32 chars)
+        entry: python3 apps/api/scripts/check_revision_ids.py
+        language: system
+        files: ^apps/api/alembic/versions/.*\.py$
+        pass_filenames: false

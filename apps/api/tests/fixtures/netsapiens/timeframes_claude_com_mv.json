@@ -1,0 +1,68 @@
+[
+  {
+    "user": "*",
+    "domain": "claude.com.mv",
+    "timeframe-id": "2e46e8fdb59e9d47a7c8aa1cb2d82a43",
+    "timeframe-name": "Holiday",
+    "timeframe-type": "always"
+  },
+  {
+    "user": "*",
+    "domain": "claude.com.mv",
+    "end_on": "",
+    "timeframe-id": "4cacb9cff44638a740ddf0b99e1c38f9",
+    "timeframe-name": "Business Hours",
+    "timeframe-type": "days-of-week",
+    "timeframe-days-of-week-array": [
+      {
+        "domain": "claude.com.mv",
+        "timeframe-id": "6a07228605202",
+        "ordinal-order": 0,
+        "timeframe-weekly-sunday-begin-time-1": "",
+        "timeframe-weekly-sunday-end-time-1": "",
+        "timeframe-weekly-sunday-begin-time-2": "",
+        "timeframe-weekly-sunday-end-time-2": "",
+        "timeframe-weekly-monday-begin-time-1": "0800",
+        "timeframe-weekly-monday-end-time-1": "1700",
+        "timeframe-weekly-monday-begin-time-2": "",
+        "timeframe-weekly-monday-end-time-2": "",
+        "timeframe-weekly-tuesday-begin-time-1": "0800",
+        "timeframe-weekly-tuesday-end-time-1": "1700",
+        "timeframe-weekly-tuesday-begin-time-2": "",
+        "timeframe-weekly-tuesday-end-time-2": "",
+        "timeframe-weekly-wednesday-begin-time-1": "0800",
+        "timeframe-weekly-wednesday-end-time-1": "1700",
+        "timeframe-weekly-wednesday-begin-time-2": "",
+        "timeframe-weekly-wednesday-end-time-2": "",
+        "timeframe-weekly-thursday-begin-time-1": "0800",
+        "timeframe-weekly-thursday-end-time-1": "1700",
+        "timeframe-weekly-thursday-begin-time-2": "",
+        "timeframe-weekly-thursday-end-time-2": "",
+        "timeframe-weekly-friday-begin-time-1": "0800",
+        "timeframe-weekly-friday-end-time-1": "1700",
+        "timeframe-weekly-friday-begin-time-2": "",
+        "timeframe-weekly-friday-end-time-2": "",
+        "timeframe-weekly-saturday-begin-time-1": "",
+        "timeframe-weekly-saturday-end-time-1": "",
+        "timeframe-weekly-saturday-begin-time-2": "",
+        "timeframe-weekly-saturday-end-time-2": "",
+        "timeframe-recurrence-begin-date": "20260515",
+        "timeframe-recurrence-type": "weekly",
+        "timeframe-recurrence-custom-interval-count": "",
+        "timeframe-recurrence-custom-interval": "",
+        "timeframe-recurrence-custom-interval-option": "",
+        "timeframe-recurrence-end-option": "",
+        "timeframe-recurrence-end-date": "",
+        "timeframe-expiry-datetime": "2099-01-01T00:00:00+00:00",
+        "timeframe-next-observance-datetime": []
+      }
+    ]
+  },
+  {
+    "user": "*",
+    "domain": "claude.com.mv",
+    "timeframe-id": "c39fd5231c3bcc565ec349bd7493a7a3",
+    "timeframe-name": "Lunch",
+    "timeframe-type": "always"
+  }
+]

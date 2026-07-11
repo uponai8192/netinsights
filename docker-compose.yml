@@ -1,0 +1,134 @@
+# Project name baked in so existing containers (created with COMPOSE_PROJECT_NAME=nsmigrator)
+# stay manageable without the env prefix on every docker compose command.
+name: nsmigrator
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: nsmigrator-postgres
+    environment:
+      POSTGRES_USER: migrator
+      POSTGRES_PASSWORD: migrator
+      POSTGRES_DB: migrator
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U migrator -d migrator"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: nsmigrator-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  localstack:
+    image: localstack/localstack:4.6.0
+    container_name: nsmigrator-localstack
+    environment:
+      SERVICES: kms
+      DEBUG: "0"
+      PERSISTENCE: "1"
+    ports:
+      - "4566:4566"
+    volumes:
+      - localstack_data:/var/lib/localstack
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "curl -fsS http://localhost:4566/_localstack/health | grep -q '\"kms\": \"available\"'"
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    image: nsmigrator-api:latest
+    container_name: nsmigrator-api
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://migrator:migrator@postgres:5432/migrator
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    profiles:
+      - sandbox
+
+  celery-worker:
+    image: nsmigrator-api:latest
+    build:
+      context: ./apps/api
+    container_name: nsmigrator-celery-worker
+    # Default queue only: migration.start and anything else not routed
+    # elsewhere. Capture (preflight.start) goes to the dedicated worker
+    # below so a bulk-capture batch can't starve migration throughput.
+    command: >
+      python -m celery -A app.celery_app worker --loglevel=info
+      --concurrency=4 --queues=celery
+    env_file:
+      - .env
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    profiles:
+      - sandbox
+
+  celery-capture-worker:
+    image: nsmigrator-api:latest
+    build:
+      context: ./apps/api
+    container_name: nsmigrator-celery-capture-worker
+    # Dedicated capture pool. CELERY_CAPTURE_CONCURRENCY caps how many
+    # source-platform reads run concurrently — defaults to 4 (safe under
+    # NETSAPIENS_API_SPEC.md §5.4 "5 RPS conservative" envelope; bump
+    # via .env when the per-host bucket can take more). Bumping
+    # concurrency past ~16 won't help much: the per-host token bucket in
+    # services.netsapiens.rate_limiter is the aggregate-RPS ceiling.
+    command: >
+      sh -c 'python -m celery -A app.celery_app worker --loglevel=info
+      --concurrency=${CELERY_CAPTURE_CONCURRENCY:-4} --queues=capture
+      --hostname=capture@%h'
+    env_file:
+      - .env
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    profiles:
+      - sandbox
+
+volumes:
+  postgres_data:
+  redis_data:
+  localstack_data:

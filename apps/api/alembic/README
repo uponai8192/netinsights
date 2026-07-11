@@ -1,0 +1,13 @@
+Async Alembic migrations for the NetSapiens Migration Tool API.
+
+Configured by alembic.ini; the runtime DATABASE_URL is read from
+app.config.settings inside env.py. Revisions are hand-written for Phase 1
+to ensure idempotent up/down and to encode trigger functions, partial unique
+indexes, and BRIN indexes that autogenerate cannot express. Once the schema
+stabilizes (Phase 2+), prefer `alembic revision --autogenerate` for additive
+changes.
+
+Usage:
+    just db-migrate             # alembic upgrade head
+    just db-rollback            # alembic downgrade -1
+    just db-revision "msg"      # alembic revision --autogenerate -m "msg"
